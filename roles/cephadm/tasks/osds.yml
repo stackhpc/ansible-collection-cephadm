@@ -8,8 +8,15 @@
 - name: Add OSDs individually
   command:
     cmd: >
-         cephadm shell --
-         ceph orch daemon add osd {{ ansible_facts.nodename }}:{{ item }}
+         cephadm {% if cephadm_image | length > 0 %}
+         --image {{ cephadm_image }} {% endif %}
+         shell
+         {% if cephadm_fsid | length > 0 %}
+         --fsid {{ cephadm_fsid }}
+         --config
+         /var/lib/ceph/{{ cephadm_fsid }}/mon.{{ mon_hostname }}/config
+         {% endif %}
+         -- ceph orch daemon add osd {{ ansible_facts.nodename }}:{{ item }}
   become: true
   register: osd_add_result
   changed_when: not osd_add_result.stdout.startswith("Created no osd(s) on host")
@@ -20,6 +27,9 @@
     # NOTE: Without this, the delegate hosts's ansible_host variable will not
     # be respected.
     ansible_host: "{{ mon_ansible_host if 'mons' in group_names else hostvars[groups['mons'][0]].ansible_host }}"
+    # The --config path must point to the host the command is delegated to,
+    # which is groups['mons'][0] when the current host is not a mon.
+    mon_hostname: "{{ inventory_hostname if 'mons' in group_names else groups['mons'][0] }}"
   until: osd_add_result.rc == 0
   retries: 3
   delay: 10

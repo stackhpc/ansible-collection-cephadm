@@ -1,7 +1,18 @@
 ---
 - name: Execute custom commands
   command:
-    cmd: "cephadm shell -- {{ cephadm_command }} {{ item }}"
+    # NOTE: The --config path must point to the host the command is delegated
+    # to, i.e. groups['mons'][0].
+    cmd: >
+      cephadm {% if cephadm_image | length > 0 %}
+      --image {{ cephadm_image }} {% endif %}
+      shell
+      {% if cephadm_fsid | length > 0 %}
+      --fsid {{ cephadm_fsid }}
+      --config
+      /var/lib/ceph/{{ cephadm_fsid }}/mon.{{ groups['mons'][0] }}/config
+      {% endif %}
+      -- {{ cephadm_command }} {{ item }}
   register: cephadm_commands_result
   with_items: "{{ cephadm_commands }}"
   become: true
