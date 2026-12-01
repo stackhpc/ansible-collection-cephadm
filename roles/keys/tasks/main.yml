@@ -1,6 +1,6 @@
 ---
 - name: Ensure Ceph cephx keys are defined
-  cephadm_key:
+  stackhpc.cephadm.cephadm_key:
     name: "{{ item.name }}"
     state: "{{ item.state | default(omit) }}"
     caps: "{{ item.caps }}"

@@ -1,6 +1,6 @@
 ---
 - name: Ensure Ceph pools are defined
-  cephadm_pool:
+  stackhpc.cephadm.cephadm_pool:
     name: "{{ item.name }}"
     state: "{{ item.state | default(omit) }}"
     pg_num: "{{ item.pg_num | default(omit) }}"
