@@ -1,6 +1,6 @@
 ---
 - name: Ensure Ceph EC profiles are defined
-  cephadm_ec_profile:
+  stackhpc.cephadm.cephadm_ec_profile:
     name: "{{ item.name }}"
     state: "{{ item.state | default(omit) }}"
     stripe_unit: "{{ item.stripe_unit | default(omit) }}"

@@ -1,6 +1,6 @@
 ---
 - name: Ensure Ceph CRUSH rules are defined
-  cephadm_crush_rule:
+  stackhpc.cephadm.cephadm_crush_rule:
     name: "{{ item.name }}"
     state: "{{ item.state | default(omit) }}"
     rule_type: "{{ item.rule_type | default(omit) }}"
