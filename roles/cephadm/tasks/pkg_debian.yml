@@ -35,7 +35,7 @@
     state: "{{ 'present' if item == cephadm_ceph_release else 'absent' }}"
   when: not cephadm_custom_repos | bool
   become: true
-  loop: "{{ cephadm_ceph_releases }}"
+  loop: "{{ cephadm_ceph_releases | difference(cephadm_apt_releases_unavailable[cephadm_apt_repo_dist] | default([])) }}"
 
 - name: Install cephadm package
   apt:

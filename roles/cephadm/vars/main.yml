@@ -7,5 +7,11 @@ cephadm_ceph_releases:
   - reef
   - squid
   - tentacle
+# no packages upstream for Debian/Ubuntu
+cephadm_apt_releases_unavailable:
+  noble:
+    - quincy
+    - reef
+    - squid
 cephadm_apt_key_url: "https://download.ceph.com/keys/release.asc"
 cephadm_apt_key_path: "/usr/local/share/keyrings/ceph.asc"
