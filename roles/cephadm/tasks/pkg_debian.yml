@@ -16,7 +16,9 @@
     group: root
     mode: "0755"
     state: directory
-  when: not cephadm_custom_repos | bool
+  when:
+    - not cephadm_custom_repos | bool
+    - cephadm_apt_repo_available | bool
   become: true
 
 - name: Ensure keys exist
@@ -26,16 +28,18 @@
     owner: root
     group: root
     mode: "0644"
-  when: not cephadm_custom_repos | bool
+  when:
+    - not cephadm_custom_repos | bool
+    - cephadm_apt_repo_available | bool
   become: true
 
 - name: Ensure Ceph repositories are defined
   apt_repository:
     repo: "deb [signed-by={{ cephadm_apt_key_path }}] https://download.ceph.com/debian-{{ item }}/ {{ cephadm_apt_repo_dist }} main"
-    state: "{{ 'present' if item == cephadm_ceph_release else 'absent' }}"
+    state: "{{ 'present' if item == cephadm_ceph_release and cephadm_apt_repo_available | bool else 'absent' }}"
   when: not cephadm_custom_repos | bool
   become: true
-  loop: "{{ cephadm_ceph_releases | difference(cephadm_apt_releases_unavailable[cephadm_apt_repo_dist] | default([])) }}"
+  loop: "{{ cephadm_ceph_releases }}"
 
 - name: Install cephadm package
   apt:

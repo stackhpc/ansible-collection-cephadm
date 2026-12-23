@@ -7,11 +7,13 @@ cephadm_ceph_releases:
   - reef
   - squid
   - tentacle
-# no packages upstream for Debian/Ubuntu
+# no packages upstream for Debian/Ubuntu. Hosts asking for one of these fall
+# back to the default archive package, which may be a different Ceph release.
 cephadm_apt_releases_unavailable:
   noble:
     - quincy
     - reef
     - squid
+cephadm_apt_repo_available: "{{ cephadm_ceph_release not in (cephadm_apt_releases_unavailable[cephadm_apt_repo_dist] | default([])) }}"
 cephadm_apt_key_url: "https://download.ceph.com/keys/release.asc"
 cephadm_apt_key_path: "/usr/local/share/keyrings/ceph.asc"
